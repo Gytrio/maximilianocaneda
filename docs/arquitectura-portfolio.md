@@ -405,3 +405,45 @@ sol/luna y `aria-pressed` dependen de la prop `theme`, que el hook da vuelta en 
   coincidir a la vez con la pagina y con la franja. Es un fundido suave, no un salto.
 - El wipe no reacciona a un `resize` durante sus `MOTION.themeWipe` ms: el diametro se calcula al montar. Si se
   agranda la ventana dentro de esa ventana de tiempo, puede quedar un borde sin tapar en el instante del cambio.
+
+### Iteracion 12: Habilidades tecnicas con tooltips
+
+Tres patas del perfil en la grilla (Videojuegos / Full stack / IA aplicada) y una nota de que es y para
+que sirve cada tecnologia, visible al hacer hover o al llegar con el teclado.
+
+#### `content/sections.js` (Agente CODIGO)
+- `PRIMARY_TECH` pasa a ser una lista de **grupos** `{ id, items }`; `SECONDARY_TECH` sigue plana. Cada item
+  es `{ id, src }` (logo de `src/assets/tech`) o `{ id, icon }` (icono de linea de `TechIcon`).
+- El nombre visible y el tooltip **no** viven en esas listas: estan en
+  `SECTIONS_COPY[idioma].skills.tech[id] = { name, tip }`, y los titulos de grupo en `skills.groups[id]`.
+  Asi las listas quedan sin idioma y no hay que tocarlas para traducir.
+- Secundarios pasan a ser herramientas de produccion de assets (Reaper, Blender); HTML5 y CSS3 subieron
+  a principales.
+
+#### `sections/skills/TechIcon.jsx` (Agente CODIGO)
+Set de iconos de linea dibujados a mano para lo que no tiene logo propio (javascript, ork, llm, prompt,
+finetuning, agents, mcp, vision, ocr). Caja `0 0 24 24`, `stroke: currentColor`, grosor 1.6; el color lo
+pone el tile (`--tile-ink`). `aria-hidden`: el nombre accesible sale del texto del tile.
+
+#### `sections/HabilidadesTecnicas.jsx` (Agente CODIGO)
+- Cada tile es un `<button>` enfocable con `aria-describedby` al `<span role="tooltip">` hermano, que es el
+  nodo que CSS muestra. El tooltip lleva `data-typewriter="off"`: `useTypewriter` no debe escribir texto
+  oculto.
+- Los tiempos del tooltip bajan de `motion.js` a CSS como custom properties inline sobre la grilla
+  (`--tip-in`, `--tip-out`, `--tip-ease`). No hay numeros sueltos en el CSS.
+
+#### `sections/sections.css` (Agente VISUAL)
+- **Columnas fijas** por breakpoint (`--tech-cols`: 4 / 3 / 2), no `auto-fit`: la alineacion del tooltip se
+  decide por `:nth-child`, asi que la grilla y la alineacion tienen que saber lo mismo. Las dos cosas viajan
+  siempre en el mismo bloque de media query.
+- **El tooltip se abre hacia arriba.** `.stage-panel` tiene `overflow-x: hidden` y `overflow-y: auto`: hacia
+  abajo, el tooltip de la ultima fila cae fuera del area visible.
+- A los costados recorta el mismo overflow, asi que primera y ultima columna se alinean al borde
+  (`left: 0` / `right: 0`) y el resto va centrado.
+- **El tope de ancho se mide en `cqw`, nunca en `vw`**: `.sec-tech-grid` lleva `container-type: inline-size`,
+  porque el ancho util ya descuenta la franja de identidad y los dos `--panel-pad`. Centrado son 75cqw;
+  alineado a un borde, 100cqw. Con `vw` el tooltip desbordaba el panel en pantallas angostas.
+- El hover (tooltip y el `translateY(-4px)` del tile) vive dentro de
+  `@media (hover: hover) and (pointer: fine)`; el disparador de teclado (`:focus-visible`) queda fuera de
+  toda guarda. Sin eso, en tactil el tooltip y el levantado quedaban pegados despues del tap.
+- `prefers-reduced-motion` apaga la transicion y el desplazamiento: el tooltip aparece seco.

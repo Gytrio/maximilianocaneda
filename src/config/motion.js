@@ -26,6 +26,8 @@ export const MOTION = {
     stripFrameDraw: 760, // dibujo del marco redondeado del timeline de la franja, de arriba hacia abajo
     themeWipe: 520, // circulo que nace en el boton de tema y crece hasta tapar toda la pantalla
     themeFade: 320, // fundido del circulo una vez cambiado el tema, que descubre el tema nuevo
+    tipIn: 180, // aparicion del tooltip de una tecnologia al hacer hover o al recibir foco
+    tipOut: 120, // salida del tooltip al dejar el tile (mas corta que la entrada)
 };
 
 export const EASING = {

@@ -137,50 +137,207 @@
     background: var(--line-strong);
 }
 
-/* Tecnologias */
+/* Tecnologias: grupos (Videojuegos, etc.), cada uno con su grilla de tiles. */
+.sec-tech-group + .sec-tech-group {
+    margin-top: 34px;
+}
+
+/* Titulo de grupo discreto: el mismo lenguaje monoespaciado de .sec-kicker, pero sin el acento,
+   porque hay varios grupos seguidos y el rojo de .sec-kicker los pondria al nivel del encabezado. */
+.sec-tech-group-title {
+    margin: 26px 0 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-soft);
+}
+
+/* Cantidad de columnas FIJA por breakpoint (no auto-fit): el tooltip se alinea por :nth-child, asi que
+   la grilla y la alineacion tienen que saber lo mismo. --tech-cols es ese dato unico, y se redeclara
+   junto a las reglas de :nth-child en cada breakpoint para que no se puedan desincronizar.
+   Sin overflow propio: recortaria el tooltip, que se sale de la grilla hacia arriba. */
 .sec-tech-grid {
+    --tech-cols: 4;
+    /* Contenedor de consulta (como en src/sections/projects/projects.css): el tope de ancho del tooltip
+       se mide en cqw contra esta grilla. El ancho util NO es el del viewport: la franja de identidad se
+       come --photo-w y el panel suma --panel-pad de cada lado, asi que vw desbordaba el panel. */
+    container-type: inline-size;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-    gap: 16px;
-    margin: 22px 0 0;
+    grid-template-columns: repeat(var(--tech-cols), minmax(0, 1fr));
+    gap: 12px;
+    margin: 14px 0 0;
     padding: 0;
     list-style: none;
 }
 
+/* El li es el contexto de posicionamiento del tooltip, no el boton: asi el tooltip no hereda el
+   translateY del hover del tile ni queda atrapado en su caja. */
+.sec-tech {
+    position: relative;
+    z-index: 0;
+}
+
+/* Hover y foco suben el li por encima de sus vecinos: sin esto el tooltip, que se abre hacia arriba,
+   queda debajo de los tiles de la fila anterior. */
+.sec-tech:hover,
+.sec-tech:focus-within {
+    z-index: 5;
+}
+
 /* Tile de tecnologia: superficie clara en los dos temas (--tile-*), porque los iconos son imagenes y
    unity.png y csharp.png son casi negros. A proposito no se les aplica ningun filter, invert ni opacity:
-   lo que se conserva es la superficie, no se toca la imagen. */
-.sec-tech {
+   lo que se conserva es la superficie, no se toca la imagen.
+   Ahora es un <button>: se resetean fondo, borde y tipografia del control nativo.
+   border-color y box-shadow no son propiedades animables por la regla del repo; se transicionan igual
+   porque son el feedback del hover del tile y no provocan layout (solo pintura). */
+.sec-tech-tile {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    padding: 24px 14px 16px;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    padding: 18px 10px 14px;
     border: 1px solid var(--tile-line);
     border-radius: var(--radius);
     background: var(--tile-bg);
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    color: var(--tile-ink);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: transform var(--tip-in) var(--tip-ease), border-color var(--tip-in) var(--tip-ease),
+        box-shadow var(--tip-in) var(--tip-ease);
 }
 
-.sec-tech:hover {
-    transform: translateY(-4px);
-    border-color: var(--tile-line-strong);
-    box-shadow: var(--shadow);
+/* Anillo de foco del sitio: el tooltip tambien se abre con teclado, asi que el tile tiene que verse. */
+.sec-tech-tile:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
 }
 
-.sec-tech img {
-    height: 56px;
+/* Icono con asset: alto fijo y ancho libre, para no deformar logos de proporciones distintas. */
+.sec-tech-icon {
+    height: 40px;
     width: auto;
     object-fit: contain;
 }
 
-/* El texto vive dentro del tile, no sobre el fondo de la pagina: va con la tinta del tile. */
-.sec-tech span {
+/* SVG inline monocromo: cuadro fijo y color heredado del tile (el tile pinta --tile-ink). */
+.sec-tech-icon--line {
+    width: 40px;
+    height: 40px;
+    flex: none;
+    color: currentColor;
+}
+
+/* El texto vive dentro del tile, no sobre el fondo de la pagina: va con la tinta del tile.
+   Con 4 columnas el tile es angosto: dos lineas de alto reservado para que las filas queden parejas,
+   y sin cortar palabras (.sec tiene overflow-wrap: anywhere y ahi partiria "computadora"). */
+.sec-tech-name {
+    display: block;
+    min-height: 2.6em;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 12px;
-    letter-spacing: 0.06em;
+    font-size: 11px;
+    line-height: 1.3;
+    letter-spacing: 0.04em;
     color: var(--tile-ink);
     text-transform: uppercase;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+    text-wrap: pretty;
+}
+
+/* Tooltip de la tecnologia.
+   POR QUE HACIA ARRIBA: .stage-panel (SectionStage.css) tiene overflow-x: hidden y overflow-y: auto.
+   Un tooltip debajo de la ultima fila cae fuera del area visible del panel y no se puede ver; arriba
+   del tile siempre hay contenido propio de la seccion (titulo de grupo o texto), asi que nunca choca
+   contra el borde superior.
+   POR QUE :nth-child: el mismo overflow recorta a los costados, asi que la primera y la ultima columna
+   no pueden ir centradas. Alinearlas exige saber cuantas columnas hay -> --tech-cols fijo.
+   Oculto de verdad en reposo (visibility + opacity) y sin ocupar lugar en el layout; pointer-events:
+   none siempre, para que en tactil no intercepte el tap ni tape nada.
+   --tip-in / --tip-out / --tip-ease llegan inline sobre .sec-tech-grid desde src/config/motion.js. */
+.sec-tech-tip {
+    --tip-x: -50%;
+    /* Tope de ancho en cqw de .sec-tech-grid, nunca en vw. Centrado sobre una columna del medio solo
+       hay 75cqw simetricos disponibles (el centro de la columna 2 de 4 cae en el 37.5% de la grilla),
+       asi que ese es el tope por defecto; las reglas de borde de abajo lo suben a 100cqw. */
+    --tip-max: min(320px, 75cqw);
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    width: max-content;
+    max-width: var(--tip-max);
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background: var(--ink);
+    color: var(--on-ink);
+    box-shadow: var(--shadow);
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-align: left;
+    text-wrap: pretty;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 3;
+    transform: translate(var(--tip-x), 6px);
+    transform-origin: bottom center;
+    /* El 0s de visibility no es una duracion de movimiento: solo retrasa el ocultado hasta que termina
+       el fundido de salida. */
+    transition: opacity var(--tip-out) var(--tip-ease), transform var(--tip-out) var(--tip-ease),
+        visibility 0s linear var(--tip-out);
+}
+
+/* Disparador por teclado: SIEMPRE activo, fuera de cualquier guarda de hover, porque el acceso por
+   teclado no puede depender de que haya mouse. El tooltip es el hermano siguiente del boton. */
+.sec-tech-tile:focus-visible + .sec-tech-tip {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(var(--tip-x), 0);
+    transition: opacity var(--tip-in) var(--tip-ease), transform var(--tip-in) var(--tip-ease),
+        visibility 0s;
+}
+
+/* Disparador por hover, solo donde hay un puntero que de verdad hace hover. En tactil Chrome deja el
+   :hover pegado despues del tap y el tooltip quedaba abierto tapando la fila de arriba. */
+@media (hover: hover) and (pointer: fine) {
+    .sec-tech-tile:hover + .sec-tech-tip {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(var(--tip-x), 0);
+        transition: opacity var(--tip-in) var(--tip-ease), transform var(--tip-in) var(--tip-ease),
+            visibility 0s;
+    }
+
+    /* El levantado del tile tambien se queda pegado en tactil: va con la misma guarda. */
+    .sec-tech-tile:hover {
+        transform: translateY(-4px);
+        border-color: var(--tile-line-strong);
+        box-shadow: var(--shadow);
+    }
+}
+
+/* Primera columna pegada al borde izquierdo del tile y ultima al derecho: centradas se saldrian del
+   panel, que recorta en horizontal. El resto queda centrado por el valor por defecto de arriba. */
+.sec-tech:nth-child(4n + 1) .sec-tech-tip {
+    --tip-x: 0px;
+    --tip-max: min(320px, 100cqw);
+    left: 0;
+    right: auto;
+    transform-origin: bottom left;
+}
+
+.sec-tech:nth-child(4n) .sec-tech-tip {
+    --tip-x: 0px;
+    --tip-max: min(320px, 100cqw);
+    left: auto;
+    right: 0;
+    transform-origin: bottom right;
 }
 
 /* Mobile */
@@ -188,5 +345,86 @@
     .sec-record {
         grid-template-columns: 1fr;
         gap: 6px;
+    }
+}
+
+/* Pantallas medias: 3 columnas. --tech-cols y la alineacion del tooltip viajan SIEMPRE en el mismo
+   bloque, para que no puedan quedar desfasadas.
+   El :nth-child(n) del reset esta para igualar la especificidad de las reglas 4n de arriba (una clase
+   mas un nth-child): sin eso no las puede pisar y el item 4, que aca es primera columna, seguiria
+   alineado a la derecha. */
+@media (max-width: 980px) {
+    .sec-tech-grid {
+        --tech-cols: 3;
+    }
+
+    /* Con 3 columnas la unica centrada es la del medio (centro en el 50% de la grilla): ahi entran los
+       100cqw completos. */
+    .sec-tech:nth-child(n) .sec-tech-tip {
+        --tip-x: -50%;
+        --tip-max: min(320px, 100cqw);
+        left: 50%;
+        right: auto;
+        transform-origin: bottom center;
+    }
+
+    .sec-tech:nth-child(3n + 1) .sec-tech-tip {
+        --tip-x: 0px;
+        left: 0;
+        right: auto;
+        transform-origin: bottom left;
+    }
+
+    .sec-tech:nth-child(3n) .sec-tech-tip {
+        --tip-x: 0px;
+        left: auto;
+        right: 0;
+        transform-origin: bottom right;
+    }
+}
+
+/* Mobile (mismo corte que --panel-pad: 18px en SectionStage.css): 2 columnas, y ahi TODOS los tiles
+   son primera o ultima columna, asi que ninguno queda centrado. */
+@media (max-width: 719px) {
+    .sec-tech-grid {
+        --tech-cols: 2;
+    }
+
+    .sec-tech:nth-child(odd) .sec-tech-tip {
+        --tip-x: 0px;
+        --tip-max: min(320px, 100cqw);
+        left: 0;
+        right: auto;
+        transform-origin: bottom left;
+    }
+
+    .sec-tech:nth-child(even) .sec-tech-tip {
+        --tip-x: 0px;
+        --tip-max: min(320px, 100cqw);
+        left: auto;
+        right: 0;
+        transform-origin: bottom right;
+    }
+}
+
+/* Movimiento reducido: el tooltip aparece y desaparece seco, y el tile no se levanta. */
+@media (prefers-reduced-motion: reduce) {
+    .sec-tech-tile {
+        transition: none;
+    }
+
+    .sec-tech-tile:hover {
+        transform: none;
+    }
+
+    .sec-tech-tip {
+        transform: translate(var(--tip-x), 0);
+        transition: none;
+    }
+
+    .sec-tech-tile:hover + .sec-tech-tip,
+    .sec-tech-tile:focus-visible + .sec-tech-tip {
+        transform: translate(var(--tip-x), 0);
+        transition: none;
     }
 }
