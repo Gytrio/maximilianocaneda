@@ -32,12 +32,6 @@ export const FECHA_NACIMIENTO = "2000-04-05";
 
 export const PROJECTS = [
     {
-        id: "a-lot-of-bullets",
-        period: { start: 2024, current: true },
-        status: "development",
-        video: { type: "file", src: projectMedia("a-lot-of-bullets", "gameplay.webm") },
-    },
-    {
         id: "simulador-assistcargo",
         period: { start: 2026 },
         video: { type: "file", src: projectMedia("simulador-assistcargo", "demo.webm") },
@@ -47,6 +41,12 @@ export const PROJECTS = [
         id: "automatizador-ia",
         period: { start: 2026 },
         video: { type: "file", src: projectMedia("automatizador-ia", "demo.webm") },
+    },
+    {
+        id: "faultline",
+        period: { start: 2026, current: true },
+        status: "development",
+        video: { type: "file", src: projectMedia("faultline", "gameplay.webm") },
     },
     {
         id: "catacombs-of-empire",
@@ -73,14 +73,6 @@ export const PROJECTS = [
    El nombre visible y el tooltip dependen del idioma: viven en SECTIONS_COPY[idioma].skills.tech[id]. */
 export const PRIMARY_TECH = [
     {
-        id: "games",
-        items: [
-            { id: "unity", src: unityLogo },
-            { id: "csharp", src: csharpLogo },
-            { id: "ork", icon: "ork" },
-        ],
-    },
-    {
         id: "fullstack",
         items: [
             { id: "react", src: reactLogo },
@@ -101,6 +93,14 @@ export const PRIMARY_TECH = [
             { id: "mcp", icon: "mcp" },
             { id: "vision", icon: "vision" },
             { id: "ocr", icon: "ocr" },
+        ],
+    },
+    {
+        id: "games",
+        items: [
+            { id: "unity", src: unityLogo },
+            { id: "csharp", src: csharpLogo },
+            { id: "ork", icon: "ork" },
         ],
     },
 ];
@@ -131,7 +131,7 @@ export const SECTIONS_COPY = {
             highlights: [
                 "Soy Maximiliano Caneda, tengo {edad} años, vivo en Argentina y soy Licenciado en Producción de Simuladores y Videojuegos por la Universidad Abierta Interamericana (UAI), con un promedio de 8.70 y una tesis que estudió cómo el nivel competitivo impacta en la respuesta emocional de los jugadores.",
                 "Las tres patas de mi perfil —game developer, full stack developer e ingeniería de IA— pesan lo mismo y se alimentan entre sí: la primera me enseñó a cerrar productos complejos bajo plazos, la segunda a que lleguen al usuario, y la tercera a resolver con software lo que antes no era viable. Me muevo con soltura en todo el ciclo de desarrollo —prototipado, gameplay, UI/UX, optimización, testing y builds— aplicando POO, Clean Code y metodologías ágiles.",
-                "Desde principios de 2026 trabajo part time en Team Brunomir, un estudio de Uruguay, donde desarrollo Dungeon Dread, todavía en producción: un RPG de fantasía medieval y magia, de tono oscuro, con animaciones y diseños dibujados a mano. Ahí me encargo de la UI/UX, del testing y del manejo de ORK Framework, el sistema de RPG sobre el que está armado. En paralelo curso el taller de Narrativa Invisible en Academia Pira para seguir afilando el diseño narrativo.",
+                "Entre marzo y diciembre de 2026 trabajé part time en Team Brunomir, un estudio de Uruguay, donde desarrollé Dungeon Dread, todavía en producción: un RPG de fantasía medieval y magia, de tono oscuro, con animaciones y diseños dibujados a mano. Ahí me encargué de la UI/UX, del testing y del manejo de ORK Framework, el sistema de RPG sobre el que está armado. Además, curso el taller de Narrativa Invisible en Academia Pira para seguir afilando el diseño narrativo.",
             ],
             more: [
                 "Como full stack developer trabajo con React y JavaScript en la interfaz, y con Python en el procesamiento de datos y la automatización; este mismo portfolio está hecho en React. Me recibí de Técnico en Programación como Desarrollador Full Stack y en 2026 completé la capacitación en Desarrollo Full Stack con React.js en Talento Tech. Es la pata que hace que una solución no se quede en un script suelto y llegue al usuario como una aplicación que puede usar.",
@@ -215,7 +215,7 @@ export const SECTIONS_COPY = {
             intro: "Los estudios y equipos donde desarrollé videojuegos.",
             items: [
                 {
-                    period: "2026 - Actualidad",
+                    period: "01/03/2026 - 01/12/2026",
                     title: "Team Brunomir",
                     place: "Unity Developer · Part time · Uruguay",
                     details: [
@@ -365,14 +365,6 @@ export const SECTIONS_COPY = {
             prev: "Proyecto anterior",
             items: [
                 {
-                    id: "a-lot-of-bullets",
-                    title: "A lot of bullets",
-                    description: [
-                        "Un shooter roguelite en 2D en el que el orden de los efectos de tus balas transforma a la bala misma. Los efectos funcionan como una cadena: cada uno actúa sobre el resultado del anterior y el jugador puede reordenarlos libremente. Tus propias balas no te dañan, pero las explosiones, los charcos y las minas que generan sí, así que una combinación descontrolada puede terminar con tu partida. Lo creé junto a mi compañero Guido Martin Gallego Paolucci y ganó el premio a la idea original en 2024.",
-                        "En este proyecto diseñé la narrativa, nuevos personajes y mecánicas, creé efectos y un sistema de efectos visuales, y me encargué de la UI/UX. Además, junto a una artista, buscamos una dirección de arte poco explorada que le diera una identidad propia: un estilo cross-hatching, urbano y sketchy.",
-                    ],
-                },
-                {
                     id: "simulador-assistcargo",
                     title: "Simulador AssistCargo",
                     description: [
@@ -388,6 +380,14 @@ export const SECTIONS_COPY = {
                         "Desarrollé en Python, entre abril y junio de 2026, un programa para automatizar la rendición de gastos de la empresa Satelital, que necesitaba agilizar la verificación de los comprobantes y de los registros presentados.",
                         "Mediante IA, el programa analizaba las imágenes de los comprobantes, extraía los datos clave y verificaba que coincidieran con lo registrado en cada rendición. La idea era que la IA detectara errores mínimos y errores humanos que suelen pasar inadvertidos.",
                         "La IA también comparaba la sintaxis de la descripción de cada gasto con el concepto declarado y lo corregía cuando no coincidían: si la descripción decía “compra de merienda para ejecutivos” y el concepto cargado era “viaje y transporte”, lo reasignaba a “consumo de viáticos”. Para que esa clasificación fuera confiable y no dependiera solo de las instrucciones del prompt, hice fine-tuning de un modelo con los casos reales de la empresa. Según el concepto final, el gasto se asignaba a una cuenta corriente y se generaba un extracto de cuánto se había gastado en cada cuenta, listo para entregar a las áreas que habilitan los pagos.",
+                    ],
+                },
+                {
+                    id: "faultline",
+                    title: "FaultLine",
+                    description: [
+                        "Un shooter roguelite en 2D en el que el orden de los efectos de tus balas transforma a la bala misma. Los efectos funcionan como una cadena: cada uno actúa sobre el resultado del anterior y el jugador puede reordenarlos libremente. Tus propias balas no te dañan, pero las explosiones, los charcos y las minas que generan sí, así que una combinación descontrolada puede terminar con tu partida. Lo creé junto a mi compañero Guido Martin Gallego Paolucci y ganó el premio a la idea original en 2024.",
+                        "En este proyecto diseñé la narrativa, nuevos personajes y mecánicas, creé efectos y un sistema de efectos visuales, y me encargué de la UI/UX. Además, junto a una artista, buscamos una dirección de arte poco explorada que le diera una identidad propia: un estilo cross-hatching, urbano y sketchy.",
                     ],
                 },
                 {
@@ -436,7 +436,7 @@ export const SECTIONS_COPY = {
             highlights: [
                 "I am Maximiliano Caneda, {edad} years old, based in Argentina and holder of a Bachelor’s degree in Simulation and Video Game Production from Universidad Abierta Interamericana (UAI), with a GPA of 8.70 and a thesis that studied how competitive level impacts players’ emotional responses.",
                 "The three sides of my profile —game developer, full stack developer and AI engineering— carry equal weight and feed each other: the first taught me to ship complex products on deadline, the second to get them in front of users, and the third to solve with software what was not viable before. I am comfortable across the whole development cycle —prototyping, gameplay, UI/UX, optimisation, testing and builds— applying OOP, Clean Code and agile methodologies.",
-                "Since early 2026 I have been working part time at Team Brunomir, a studio in Uruguay, where I am developing Dungeon Dread, still in production: a dark-toned medieval fantasy and magic RPG with hand-drawn animations and designs. There I handle UI/UX, testing and ORK Framework, the RPG system it is built on. At the same time I am taking the Invisible Narrative workshop at Academia Pira to keep sharpening my narrative design.",
+                "Between March and December 2026 I worked part time at Team Brunomir, a studio in Uruguay, where I developed Dungeon Dread, still in production: a dark-toned medieval fantasy and magic RPG with hand-drawn animations and designs. There I handled UI/UX, testing and ORK Framework, the RPG system it is built on. I am also taking the Invisible Narrative workshop at Academia Pira to keep sharpening my narrative design.",
             ],
             more: [
                 "As a full stack developer I work with React and JavaScript on the interface, and with Python for data processing and automation; this very portfolio is built in React. I graduated as a Programming Technician qualified as a Full Stack Developer, and in 2026 I completed the Full Stack Development with React.js training at Talento Tech. It is the side that keeps a solution from staying a loose script and gets it to the user as an application they can actually use.",
@@ -520,7 +520,7 @@ export const SECTIONS_COPY = {
             intro: "The studios and teams where I built video games.",
             items: [
                 {
-                    period: "2026 - Present",
+                    period: "03/01/2026 - 12/01/2026",
                     title: "Team Brunomir",
                     place: "Unity Developer · Part time · Uruguay",
                     details: [
@@ -670,14 +670,6 @@ export const SECTIONS_COPY = {
             prev: "Previous project",
             items: [
                 {
-                    id: "a-lot-of-bullets",
-                    title: "A lot of bullets",
-                    description: [
-                        "A 2D roguelite shooter where the order of your bullet effects reshapes the bullet itself. Effects work as a chain: each one acts on the result of the one before it, and players can reorder them freely. Your own bullets can't hurt you, but the explosions, puddles and mines they create can, so an out-of-control combination can end your run. I created it with my teammate Guido Martin Gallego Paolucci, and it won the Original Idea award in 2024.",
-                        "On this project I designed the narrative and new characters and mechanics, created effects and a visual effects system, and handled the UI/UX. I also worked with an artist to find an unusual, little-explored art direction that gave the game its own identity: a cross-hatched, urban, sketchy style.",
-                    ],
-                },
-                {
                     id: "simulador-assistcargo",
                     title: "AssistCargo Simulator",
                     description: [
@@ -693,6 +685,14 @@ export const SECTIONS_COPY = {
                         "Between April and June 2026 I developed a Python program to automate expense reporting for the company Satelital, which needed to speed up the verification of receipts and expense records.",
                         "Using AI, the program analysed receipt images, extracted the key data and checked that it matched the records submitted with each expense report. The goal was for the AI to catch small mistakes and human errors that are easy to overlook.",
                         "The AI also compared the wording of each expense description against the declared category and corrected it when they did not match: if the description read “snacks for executives” and the category entered was “travel and transport”, it was reassigned to “per diem expenses”. To make that classification reliable instead of leaning on prompt instructions alone, I fine-tuned a model on the company’s real cases. Based on the final category, the expense was assigned to a current account and a statement was generated showing how much had been spent on each account, leaving everything ready to hand over to the departments that approve payments.",
+                    ],
+                },
+                {
+                    id: "faultline",
+                    title: "FaultLine",
+                    description: [
+                        "A 2D roguelite shooter where the order of your bullet effects reshapes the bullet itself. Effects work as a chain: each one acts on the result of the one before it, and players can reorder them freely. Your own bullets can't hurt you, but the explosions, puddles and mines they create can, so an out-of-control combination can end your run. I created it with my teammate Guido Martin Gallego Paolucci, and it won the Original Idea award in 2024.",
+                        "On this project I designed the narrative and new characters and mechanics, created effects and a visual effects system, and handled the UI/UX. I also worked with an artist to find an unusual, little-explored art direction that gave the game its own identity: a cross-hatched, urban, sketchy style.",
                     ],
                 },
                 {
