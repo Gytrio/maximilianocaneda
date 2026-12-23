@@ -26,3 +26,9 @@ node_modules/.vite
 *.njsproj
 *.sln
 *.sw?
+
+# Capturas y reportes de Taste Skill
+.taste-skill
+
+# Skills de Claude, solo locales
+.claude/skills

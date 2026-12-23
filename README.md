@@ -63,7 +63,7 @@ src/
   hooks/                    Hooks de scroll, transiciones, typewriter y reduced motion
   config/motion.js          Duraciones y curvas de animacion compartidas
   styles/
-    global.css              Reset, variables CSS, layout raiz y modal de idioma
+    global.css              Reset, variables CSS y layout raiz
     dotGlitch.css           Efecto de glitch compartido por los puntos
 
 docs/

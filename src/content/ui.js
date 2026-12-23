@@ -17,12 +17,6 @@ export const UI = {
         toggleLabel: "Cambiar idioma",
         themeLabel: "Cambiar tema",
         themeNames: { light: "Claro", dark: "Oscuro" },
-        languageModal: {
-            title: "Elegí el idioma",
-            subtitle: "Seleccioná cómo querés navegar el porfolio.",
-            spanish: "Español",
-            english: "Inglés",
-        },
     },
     en: {
         name: "Maximiliano Caneda",
@@ -41,11 +35,5 @@ export const UI = {
         toggleLabel: "Switch language",
         themeLabel: "Switch theme",
         themeNames: { light: "Light", dark: "Dark" },
-        languageModal: {
-            title: "Choose your language",
-            subtitle: "Select how you want to explore the portfolio.",
-            spanish: "Spanish",
-            english: "English",
-        },
     },
 };

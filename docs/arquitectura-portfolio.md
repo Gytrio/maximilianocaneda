@@ -20,7 +20,7 @@ compartidos listados abajo y sus propios archivos. **Nadie edita archivos de otr
 ```
 src/
   App.jsx                                   Arquitecto  (orquesta todo)
-  styles/global.css                         Arquitecto  (reset, variables, layout raíz, modal idioma)
+  styles/global.css                         Arquitecto  (reset, variables, layout raíz)
   config/motion.js                          Arquitecto  (COMPARTIDO, solo lectura)
   content/ui.js                             Arquitecto  (COMPARTIDO, solo lectura)
   sections/registry.js                      Arquitecto  (COMPARTIDO, solo lectura)
@@ -78,7 +78,8 @@ duraciones: importarlas y, si se usan en CSS, pasarlas como custom properties in
 
 ### `content/ui.js` (compartido)
 `UI[language]` con `name`, `roles[]`, `scrollHint`, `timelineLabel`, `back`, `contact{email, linkedin, copy, copied}`,
-`toggleLabel`, `languageModal{...}`. `language` es siempre `"es"` o `"en"`.
+`toggleLabel`. `language` es siempre `"es"` o `"en"`: arranca con el idioma del navegador (inglés si no es ninguno
+de los dos) y la elección manual con el botón ES / EN se guarda y le gana.
 
 ### `hooks/usePrefersReducedMotion.js` (compartido)
 `usePrefersReducedMotion(): boolean`.
@@ -335,7 +336,6 @@ wipe circular que acompana el cambio.
   lo necesitan los glitch, que no pueden pasar por `color-mix` sin perder el `steps()`.
 - `--on-ink`: texto o icono apoyado sobre una superficie pintada con `--ink` (botones invertidos).
 - `--focus-ring`: anillo de foco sobre el fondo de la pagina (no sobre la franja).
-- `--overlay`: velo del modal de idioma.
 - **Franja negra (`--strip-*`)**: tokens propios, separados de `--bg`/`--ink`, para que la franja **NO se
   invierta** con el tema. En los dos temas es oscura con contenido blanco; solo cambia cuanto.
   `--strip-bg`, `--strip-ink`, `--strip-ink-rgb`, `--strip-line`, `--strip-line-strong`, `--strip-veil`,
@@ -379,8 +379,8 @@ toggleTheme(origin); // origin: { x, y, size } en px de VIEWPORT (centro del bot
 {wipe && <ThemeWipe wipe={wipe} />}   // App lo monta asi: ThemeWipe asume que wipe nunca es null
 ```
 - Capa `.theme-wipe`: `position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1000`. El
-  1000 es el maximo del proyecto a proposito: tapa **todo**, incluidas la franja negra y el modal de idioma
-  (999). No subir nada por encima.
+  1000 es el maximo del proyecto a proposito: tapa **todo**, incluida la franja negra.
+  No subir nada por encima.
 - Mismo mecanismo que `SectionStage`, adaptado a viewport completo: `coverDiameter` (identica formula),
   `left = x - d/2`, `top = y - d/2`, y `transform: scale(size/d -> 1)` con Web Animations
   (`MOTION.themeWipe`, `EASING.abrupt`, `fill: "forwards"`). El fundido es `opacity` 1 -> 0 en

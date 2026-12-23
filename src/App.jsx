@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import IdentityPanel from "./components/IdentityPanel/IdentityPanel.jsx";
 import Timeline from "./components/Timeline/Timeline.jsx";
@@ -24,10 +24,19 @@ const readStoredLanguage = () => {
     }
 };
 
+/* Primer idioma del navegador que el portfolio tenga ("es-AR" cuenta como "es"). Si no hay ninguno, ingles. */
+const detectLanguage = () => {
+    const preferred = navigator.languages?.length ? navigator.languages : [navigator.language ?? ""];
+    const codes = preferred.map((tag) => tag.toLowerCase().split("-")[0]);
+    return codes.find((code) => code === "es" || code === "en") ?? "en";
+};
+
+/* La eleccion manual de una visita anterior le gana al idioma del navegador. */
+const readInitialLanguage = () => readStoredLanguage() || detectLanguage();
+
 export default function App() {
-    const [language, setLanguage] = useState(readStoredLanguage);
-    const activeLanguage = language || "es";
-    const ui = UI[activeLanguage];
+    const [language, setLanguage] = useState(readInitialLanguage);
+    const ui = UI[language];
 
     const workspaceRef = useRef(null);
     const lastSelectedRef = useRef(null);
@@ -35,7 +44,7 @@ export default function App() {
     /* Tema claro u oscuro: sigue al sistema hasta que el visitante elige, y la eleccion se guarda. */
     const { theme, wipe, toggleTheme } = useTheme();
 
-    const { phase, timelineRevealed } = useScrollPhase({ enabled: Boolean(language) });
+    const { phase, timelineRevealed } = useScrollPhase({ enabled: true });
     const { status, activeId, displayId, switching, origin, dotSize, open, close } = useSectionTransition();
     const sectionOpen = status !== "idle";
     /* El timeline blanco queda visible solo mientras el dot crece en una apertura desde el area blanca. */
@@ -43,25 +52,17 @@ export default function App() {
     /* El timeline de la franja se muestra con una seccion en pantalla y durante un cambio entre secciones. */
     const stripRevealed = activeId !== null && (status === "entering" || status === "open" || switching);
 
-    /* Guarda el idioma elegido para la proxima visita. */
-    useEffect(() => {
-        if (!language) {
-            return;
-        }
-
-        try {
-            localStorage.setItem(STORAGE_KEY, language);
-        } catch {
-            /* Sin persistencia: el idioma se vuelve a pedir en la proxima visita. */
-        }
+    /* Refleja el idioma en <html lang>: lo usan los lectores de pantalla y el traductor del navegador. */
+    useLayoutEffect(() => {
+        document.documentElement.lang = language;
     }, [language]);
 
-    /* Bloquea el scroll del documento con el modal de idioma o con una seccion abierta. */
+    /* Bloquea el scroll del documento con una seccion abierta. */
     useEffect(() => {
         const root = document.documentElement;
-        root.classList.toggle("is-scroll-locked", !language || sectionOpen);
+        root.classList.toggle("is-scroll-locked", sectionOpen);
         return () => root.classList.remove("is-scroll-locked");
-    }, [language, sectionOpen]);
+    }, [sectionOpen]);
 
     /* Con una seccion abierta el scroll esta bloqueado: si cambia el tamano (p.ej. rotar el celular),
        se lo vuelve a fijar al final para que la identidad siga en la franja. */
@@ -95,10 +96,10 @@ export default function App() {
         () =>
             TIMELINE_SECTIONS.map(({ id, label, interactive }) => ({
                 id,
-                label: label[activeLanguage],
+                label: label[language],
                 interactive,
             })),
-        [activeLanguage]
+        [language]
     );
 
     /* Pasa la posicion del dot clickeado a coordenadas del workspace y arranca la transicion. */
@@ -125,7 +126,7 @@ export default function App() {
 
     /* Scroll en cadena: del timeline negro a la primera seccion y de cada seccion a la siguiente o la anterior. */
     useSectionChainScroll({
-        enabled: Boolean(language),
+        enabled: true,
         phase,
         timelineRevealed,
         status,
@@ -134,33 +135,23 @@ export default function App() {
         onClose: close,
     });
 
+    /* Cambia el idioma a mano. Solo esta eleccion se guarda: la deteccion se repite en cada visita. */
     const handleToggleLanguage = useCallback(() => {
-        setLanguage((current) => (current === "en" ? "es" : "en"));
-    }, []);
+        const next = language === "en" ? "es" : "en";
+        setLanguage(next);
+        try {
+            localStorage.setItem(STORAGE_KEY, next);
+        } catch {
+            /* Sin persistencia: la proxima visita vuelve a usar el idioma del navegador. */
+        }
+    }, [language]);
 
     const ActiveSection = getSection(displayId)?.Component ?? null;
 
     return (
         <>
-            {!language && (
-                <div className="language-modal" role="dialog" aria-modal="true" aria-label={ui.languageModal.title}>
-                    <div className="language-card">
-                        <h2>{ui.languageModal.title}</h2>
-                        <p>{ui.languageModal.subtitle}</p>
-                        <div className="language-actions">
-                            <button type="button" onClick={() => setLanguage("es")}>
-                                {ui.languageModal.spanish}
-                            </button>
-                            <button type="button" onClick={() => setLanguage("en")}>
-                                {ui.languageModal.english}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
             <IdentityPanel
-                language={activeLanguage}
+                language={language}
                 phase={phase}
                 onToggleLanguage={handleToggleLanguage}
                 theme={theme}
@@ -198,7 +189,7 @@ export default function App() {
                     backLabel={ui.back}
                     onClose={close}
                 >
-                    {ActiveSection && <ActiveSection language={activeLanguage} />}
+                    {ActiveSection && <ActiveSection language={language} />}
                 </SectionStage>
             </div>
 

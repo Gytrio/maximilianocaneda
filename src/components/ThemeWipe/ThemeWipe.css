@@ -7,8 +7,8 @@
 .theme-wipe {
     position: fixed;
     inset: 0;
-    /* Maximo del proyecto, a proposito: tiene que tapar TODO, incluido el modal de idioma
-       (.language-modal usa 999 en global.css) y la franja negra. No subir nada por encima. */
+    /* Maximo del proyecto, a proposito: tiene que tapar TODO, incluida la franja negra.
+       No subir nada por encima. */
     z-index: 1000;
     pointer-events: none;
     /* El circulo crece mas grande que la pantalla: aca se recorta para que no genere scroll. */
