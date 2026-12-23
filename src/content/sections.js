@@ -24,6 +24,7 @@ const projectMedia = (id, file) => `${import.meta.env.BASE_URL}media/projects/${
      Se reproduce solo, sin controles, en silencio y en bucle mientras el proyecto esta en pantalla.
    - poster (opcional): imagen que se ve hasta que el video arranca (o la imagen principal si no hay video).
    - status (opcional): "development" muestra el cartel "En desarrollo" junto al titulo.
+   - hidden (opcional): true saca el proyecto de la pagina sin borrar sus datos ni sus textos.
    - images (opcional): fotos extra. Con video se muestran en mosaico debajo del video y el texto no continua
      por debajo; sin video, las fotos son el medio principal (mosaico si son varias).
    Los textos (titulo y descripcion) estan en SECTIONS_COPY[idioma].projects.items, con el mismo id. */
@@ -44,6 +45,7 @@ export const PROJECTS = [
     },
     {
         id: "faultline",
+        hidden: true,
         period: { start: 2026, current: true },
         status: "development",
         video: { type: "file", src: projectMedia("faultline", "gameplay.webm") },
@@ -66,7 +68,7 @@ export const PROJECTS = [
         video: { type: "file", src: projectMedia("lost-in-the-swamp", "gameplay.webm") },
         poster: lost,
     },
-];
+].filter((project) => !project.hidden);
 
 /* Tecnologias principales agrupadas por las tres patas del perfil.
    Cada entrada lleva `src` (logo de src/assets/tech) o `icon` (icono de linea de sections/skills/TechIcon).
