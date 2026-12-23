@@ -8,6 +8,10 @@ export const UI = {
         identityLabel: "Explorar el portfolio",
         timelineLabel: "Secciones del portfolio",
         back: "Volver",
+        nextSection: "Siguiente sección",
+        menu: "Menú",
+        menuOpen: "Abrir menú",
+        menuClose: "Cerrar menú",
         contact: {
             email: "maxicaneda45@gmail.com",
             linkedin: "https://www.linkedin.com/in/maximiliano-caneda",
@@ -26,6 +30,10 @@ export const UI = {
         identityLabel: "Explore the portfolio",
         timelineLabel: "Portfolio sections",
         back: "Back",
+        nextSection: "Next section",
+        menu: "Menu",
+        menuOpen: "Open menu",
+        menuClose: "Close menu",
         contact: {
             email: "maxicaneda45@gmail.com",
             linkedin: "https://www.linkedin.com/in/maximiliano-caneda",

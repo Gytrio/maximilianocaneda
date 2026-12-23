@@ -19,7 +19,7 @@ const between = ([min, max]) => min + Math.random() * (max - min);
 
 /* Glitch de la franja: se reproduce completo cada vez que la fase pasa de "hero" a "split" y, mientras la
    identidad esta en la franja, lanza rafagas espontaneas con espera y duracion al azar. */
-export default function StripGlitch({ phase }) {
+export default function StripGlitch({ phase, compact = false }) {
     const reducedMotion = usePrefersReducedMotion();
     const [prevPhase, setPrevPhase] = useState(phase);
     const [run, setRun] = useState({ id: 0, duration: MOTION.stripGlitch });
@@ -59,6 +59,7 @@ export default function StripGlitch({ phase }) {
     return (
         <div
             className="strip-glitch"
+            data-compact={compact || undefined}
             aria-hidden="true"
             style={{ "--glitch-dur": `${run.duration}ms` }}
         >

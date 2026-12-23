@@ -27,6 +27,9 @@ export default function SectionStage({
     origin,
     dotSize,
     backLabel,
+    nextLabel,
+    nextName,
+    onNext,
     onClose,
     children,
 }) {
@@ -144,6 +147,25 @@ export default function SectionStage({
                         <div ref={contentRef} className="stage-content">
                             {children}
                         </div>
+                        {/* Fuera de contentRef para que useTypewriter no lo escriba. */}
+                        {nextName && (
+                            <button type="button" className="stage-next" onClick={onNext}>
+                                <span className="stage-next-text">
+                                    <span className="stage-next-label">{nextLabel}</span>
+                                    <span className="stage-next-name">{nextName}</span>
+                                </span>
+                                <svg className="stage-next-arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+                                    <path
+                                        d="M12 5v14m0 0-6-6m6 6 6-6"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                    />
+                                </svg>
+                            </button>
+                        )}
                     </div>
                 </section>
             )}

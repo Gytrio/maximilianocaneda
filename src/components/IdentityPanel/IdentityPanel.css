@@ -591,6 +591,15 @@
     }
 }
 
+/* Celular con una seccion abierta: la barra superior (SectionBar) reemplaza a la franja. Se usa visibility y no
+   display: la cadena de scroll sigue midiendo los dots del slot. El fondo y la raiz del glitch quedan visibles. */
+.identity-panel[data-compact] .identity-panel__strip,
+.identity-panel[data-compact] .identity-panel__identity,
+.identity-panel[data-compact] .identity-panel__slot,
+.identity-panel[data-compact] .identity-panel__contact {
+    visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .identity-panel__hint-arrow {
         animation: none;

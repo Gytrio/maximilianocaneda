@@ -4,9 +4,8 @@
 .sec-proyectos {
     max-width: 1040px;
     container-type: inline-size;
-    /* Compensa el padding inferior del panel (--panel-pad lo define el escenario): el espacio bajo la flecha lo
-       pone la timeline, y asi el panel no queda apenas scrolleable (la rueda cambiaria de proyecto tarde). */
-    margin-bottom: calc(-1 * var(--panel-pad, 0px));
+    /* Sin margen negativo: debajo va el boton de siguiente seccion y subiria sobre el contenido. */
+    margin-bottom: 0;
 }
 
 .sec-proyectos .sec-header,
@@ -226,6 +225,11 @@
 .prj-arrow:disabled {
     opacity: 0.22;
     cursor: default;
+}
+
+/* Posicion actual ("2 / 6"): solo se muestra con la timeline horizontal de celular. */
+.prj-count {
+    display: none;
 }
 
 /* ---------- Proyecto en pantalla ---------- */
@@ -453,6 +457,16 @@ video.prj-frame-fill {
     }
 }
 
+/* Misma linea, en la timeline horizontal de celular. */
+@keyframes prj-line-grow-x {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(1);
+    }
+}
+
 @keyframes prj-fade-in {
     from {
         opacity: 0;
@@ -533,6 +547,152 @@ video.prj-frame-fill {
 
     .prj-desc {
         font-size: 14.5px;
+    }
+}
+
+/* Con el riel lateral, el boton "Siguiente seccion" termina a 28px del borde (RAIL_BOTTOM_SPACE en Proyectos.jsx):
+   asi un proyecto que entra en pantalla no deja el panel apenas scrolleable. */
+@media (min-width: 720px) {
+    .stage-content:has(> .sec-proyectos) + .stage-next {
+        margin-top: 28px;
+        margin-bottom: calc(28px - var(--panel-pad, 0px));
+    }
+}
+
+/* Celular: timeline horizontal arriba y el proyecto debajo, a todo el ancho. Va por @media y no en el @container
+   de arriba porque ese tambien se cumple en pantallas de 720px a ~930px, que conservan el riel lateral. */
+@media (max-width: 719.98px) {
+    .prj-stage {
+        --prj-dot: 18px;
+        --prj-line: 2.5px;
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 20px;
+        margin-top: 20px;
+    }
+
+    .prj-rail {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+    }
+
+    /* Ignora --prj-track-h (la escribe el JS para el riel vertical). Es contenedor para que cada dot sepa,
+       con cqi, cuanto mide la timeline y reparta su area tactil. */
+    .prj-rail-track {
+        flex: 1 1 0;
+        container-type: inline-size;
+        width: auto;
+        min-width: 0;
+        height: var(--prj-dot);
+    }
+
+    .prj-rail-track::before {
+        top: calc(var(--prj-dot) / 2 - var(--prj-line) / 2);
+        left: calc(var(--prj-dot) / 2);
+        width: calc(100% - var(--prj-dot));
+        height: var(--prj-line);
+        transform-origin: left center;
+        animation-name: prj-line-grow-x;
+    }
+
+    .prj-rail-item {
+        top: 0;
+        left: calc(var(--i) * (100% - var(--prj-dot)) / max(1, var(--prj-count) - 1));
+    }
+
+    /* Area tactil: 44px de alto y hasta 44px de ancho, sin pasar la distancia entre dots para no solaparse. */
+    .prj-dot::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: max(100%, min(44px, (100cqi - var(--prj-dot)) / max(1, var(--prj-count) - 1)));
+        height: 44px;
+        transform: translate(-50%, -50%);
+    }
+
+    .prj-arrow {
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        margin-left: 0;
+    }
+
+    /* El icono base apunta hacia abajo: anterior a la izquierda, siguiente a la derecha. */
+    .prj-arrow--up svg {
+        transform: rotate(90deg);
+    }
+
+    .prj-arrow--down svg {
+        transform: rotate(-90deg);
+    }
+
+    .prj-arrow--up:not(:disabled):hover {
+        transform: translateX(-2px);
+    }
+
+    .prj-arrow--down:not(:disabled):hover {
+        transform: translateX(2px);
+    }
+
+    .prj-count {
+        display: block;
+        flex: 0 0 auto;
+        color: var(--muted);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    /* Ficha en columna: encabezado, primer parrafo, video o imagen, resto del texto y fotos. Medio y descripcion
+       no generan caja (display: contents) para poder intercalar sus hijos con order. La ficha oculta sigue en
+       display: none porque aquella regla tiene mas especificidad. */
+    .prj-card--flow,
+    .prj-card--split,
+    .prj-slide--end.prj-card--split {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .prj-card .prj-media,
+    .prj-card .prj-desc {
+        display: contents;
+    }
+
+    .prj-card .prj-head {
+        order: 1;
+        margin: 0;
+    }
+
+    .prj-desc {
+        font-size: 16px;
+        line-height: 1.65;
+    }
+
+    .prj-card .prj-desc p {
+        order: 4;
+        margin: 0;
+    }
+
+    .prj-card .prj-desc p:first-child {
+        order: 2;
+    }
+
+    .prj-card .prj-frame {
+        order: 3;
+        width: 100%;
+    }
+
+    .prj-card .prj-mosaic {
+        order: 5;
+        width: 100%;
+    }
+
+    /* Proyecto sin video, solo con fotos: el mosaico ocupa el lugar del marco. */
+    .prj-card .prj-mosaic:first-child {
+        order: 3;
     }
 }
 

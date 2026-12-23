@@ -3,12 +3,11 @@ import fotoPerfil from "../../assets/profile/foto-perfil.jpg";
 import { EASING, MOTION } from "../../config/motion";
 import { UI } from "../../content/ui";
 import usePrefersReducedMotion from "../../hooks/usePrefersReducedMotion";
+import useNarrowViewport from "../../hooks/useNarrowViewport";
 import BranchGlitch from "../BranchGlitch/BranchGlitch.jsx";
+import ContactButtons from "../ContactButtons/ContactButtons.jsx";
 import RootGlitch from "../RootGlitch/RootGlitch.jsx";
 import "./IdentityPanel.css";
-
-/* Tiempo (ms) que el boton de correo muestra el estado "copiado". */
-const COPIED_MS = 2200;
 
 /* Rebote al llegar: sigue de largo hacia donde venia (izquierda y arriba), vuelve y se asienta. */
 const BOUNCE_KEYFRAMES = [
@@ -35,6 +34,9 @@ const SHAKE_KEYFRAMES = [
 /* La sacudida arranca casi junto con el rebote (fraccion de su duracion), sin esperar a que se asiente. */
 const SHAKE_DELAY_RATIO = 0.3;
 
+/* Vuelta de la franja en celular: entra completa desde el borde izquierdo. */
+const RETURN_KEYFRAMES = [{ translate: "-100% 0" }, { translate: "0 0" }];
+
 /* Grados de inclinacion por cada px/ms de velocidad horizontal del recorrido. */
 const TILT_GAIN = 3;
 /* Resorte de la inclinacion (por ms): rigidez y amortiguacion bajas para que rebote un poco al frenar. */
@@ -58,55 +60,33 @@ const PANEL_STYLE = {
     "--slot-reserve": `${MOTION.slotReserve}ms`,
 };
 
-/* Copia un texto al portapapeles, con respaldo para navegadores sin Clipboard API. */
-async function copyToClipboard(text) {
-    const copyWithTextarea = () => {
-        const helper = document.createElement("textarea");
-        helper.value = text;
-        helper.setAttribute("readonly", "");
-        helper.style.position = "fixed";
-        helper.style.top = "-1000px";
-        helper.style.opacity = "0";
-        document.body.appendChild(helper);
-        helper.select();
-        const copied = document.execCommand("copy");
-        document.body.removeChild(helper);
-        return copied;
-    };
-
-    try {
-        if (navigator.clipboard?.writeText) {
-            await navigator.clipboard.writeText(text);
-            return true;
-        }
-    } catch {
-        /* La Clipboard API puede fallar en contexto no seguro: se usa el respaldo. */
-    }
-
-    try {
-        return copyWithTextarea();
-    } catch {
-        return false;
-    }
-}
-
 /* Capa de fondo fija: franja negra, identidad (foto, nombre, roles), slot del timeline de la franja, pista de scroll
    y pie de contacto. El movimiento hero->franja, el goteo, el hover y el recorte de la foto se resuelven en CSS a
    partir de --scroll-p y de alturas medidas; la sacudida de llegada usa Web Animations. React solo re-renderiza por
    idioma, fase, slot o click. */
-export default function IdentityPanel({ language, phase, onToggleLanguage, theme = "light", onToggleTheme, slotActive = false, children }) {
+export default function IdentityPanel({
+    language,
+    phase,
+    onToggleLanguage,
+    theme = "light",
+    onToggleTheme,
+    slotActive = false,
+    compact = false,
+    children,
+}) {
     const copy = UI[language] ?? UI.es;
     const panelRef = useRef(null);
+    const stripRef = useRef(null);
     const identityRef = useRef(null);
     const photoRef = useRef(null);
     const textRef = useRef(null);
     const branchRef = useRef(null);
     const contactRef = useRef(null);
     const previousPhaseRef = useRef(phase);
-    const copiedTimerRef = useRef(null);
-    const [emailCopied, setEmailCopied] = useState(false);
+    const previousCompactRef = useRef(compact);
     const [branchRun, setBranchRun] = useState(0);
     const reducedMotion = usePrefersReducedMotion();
+    const narrow = useNarrowViewport();
     const isSplit = phase === "split";
 
     /* Sacude foto y texto a la vez cuando la fase pasa de hero a split (nunca en el primer render). */
@@ -135,6 +115,22 @@ export default function IdentityPanel({ language, phase, onToggleLanguage, theme
 
         return () => animations.forEach((animation) => animation.cancel());
     }, [phase, reducedMotion]);
+
+    /* En celular, al volver al timeline la franja entra desde la izquierda (nunca en el primer render ni al girar a
+       una pantalla ancha). Va en layout effect para que no se pinte un cuadro con la franja ya en su lugar. */
+    useLayoutEffect(() => {
+        const returned = previousCompactRef.current && !compact;
+        previousCompactRef.current = compact;
+        if (!returned || !isSplit || !narrow || reducedMotion) {
+            return undefined;
+        }
+
+        const animations = [stripRef.current, photoRef.current, textRef.current, contactRef.current]
+            .filter((element) => element && typeof element.animate === "function")
+            .map((element) => element.animate(RETURN_KEYFRAMES, { duration: MOTION.barIn, easing: EASING.out }));
+
+        return () => animations.forEach((animation) => animation.cancel());
+    }, [compact, isSplit, narrow, reducedMotion]);
 
     /* Inclina foto y texto hacia donde viajan segun la velocidad del scroll, con un resorte que rebota al frenar.
        Escribe --tilt en la raiz solo mientras hay movimiento; en reposo el loop se apaga. */
@@ -290,42 +286,18 @@ export default function IdentityPanel({ language, phase, onToggleLanguage, theme
         return () => observer.disconnect();
     }, []);
 
-    /* Limpia el timer del estado "copiado" al desmontar. */
-    useEffect(() => () => clearTimeout(copiedTimerRef.current), []);
-
-    /* Copia el correo y muestra la confirmacion durante COPIED_MS. */
-    const handleCopyEmail = useCallback(async () => {
-        const copied = await copyToClipboard(copy.contact.email);
-        clearTimeout(copiedTimerRef.current);
-        setEmailCopied(copied);
-        if (copied) {
-            copiedTimerRef.current = setTimeout(() => setEmailCopied(false), COPIED_MS);
-        }
-    }, [copy.contact.email]);
-
-    /* Pasa al toggle el centro y el tamano del boton en coordenadas de viewport: ahi nace el circulo del tema. */
-    const handleToggleTheme = useCallback((event) => {
-        const rect = event.currentTarget.getBoundingClientRect();
-        onToggleTheme?.({
-            x: rect.left + rect.width / 2,
-            y: rect.top + rect.height / 2,
-            size: Math.max(rect.width, rect.height),
-        });
-    }, [onToggleTheme]);
-
-    const copyLabel = emailCopied ? copy.contact.copied : copy.contact.copy;
-
     return (
         <div
             className="identity-panel"
             ref={panelRef}
             data-phase={phase}
             data-slot-active={slotActive || undefined}
+            data-compact={compact || undefined}
             style={PANEL_STYLE}
         >
             <RootGlitch />
 
-            <div className="identity-panel__strip" aria-hidden="true" />
+            <div className="identity-panel__strip" ref={stripRef} aria-hidden="true" />
 
             <div className="identity-panel__identity" ref={identityRef}>
                 <div className="identity-panel__drops" aria-hidden="true">
@@ -357,7 +329,7 @@ export default function IdentityPanel({ language, phase, onToggleLanguage, theme
                 </div>
             </div>
 
-            <div className="identity-panel__slot">{children}</div>
+            <div className="identity-panel__slot" inert={compact}>{children}</div>
 
             <div className="identity-panel__hint" aria-hidden="true">
                 <span className="identity-panel__hint-lines">
@@ -369,67 +341,13 @@ export default function IdentityPanel({ language, phase, onToggleLanguage, theme
                 </svg>
             </div>
 
-            <footer className="identity-panel__contact" ref={contactRef} inert={!isSplit}>
-                <a
-                    className="identity-panel__btn identity-panel__btn--icon"
-                    href={copy.contact.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="LinkedIn"
-                >
-                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                        <path
-                            fill="currentColor"
-                            d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.83v1.5h.06c.53-1 1.84-2.06 3.79-2.06 4.05 0 4.8 2.67 4.8 6.13v5.43h-4v-4.82c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.9h-4v-11Z"
-                        />
-                    </svg>
-                </a>
-
-                <button
-                    type="button"
-                    className="identity-panel__btn identity-panel__btn--copy"
-                    onClick={handleCopyEmail}
-                    data-copied={emailCopied || undefined}
-                    title={copy.contact.email}
-                >
-                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                        {emailCopied ? (
-                            <path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                        ) : (
-                            <path d="M3.5 6.5h17v11h-17zM4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-                        )}
-                    </svg>
-                    <span className="identity-panel__copy-label" aria-live="polite">{copyLabel}</span>
-                </button>
-
-                <button
-                    type="button"
-                    className="identity-panel__btn identity-panel__btn--lang"
-                    onClick={onToggleLanguage}
-                    aria-label={copy.toggleLabel}
-                >
-                    <span data-active={language === "es" || undefined}>ES</span>
-                    <span className="identity-panel__lang-sep">/</span>
-                    <span data-active={language === "en" || undefined}>EN</span>
-                </button>
-
-                <button
-                    type="button"
-                    className="identity-panel__btn identity-panel__btn--icon identity-panel__btn--theme"
-                    onClick={handleToggleTheme}
-                    aria-label={copy.themeLabel}
-                    aria-pressed={theme === "dark"}
-                    title={copy.themeNames[theme === "dark" ? "light" : "dark"]}
-                >
-                    {/* Icono del tema al que se cambia: sol si hoy esta oscuro, luna si esta claro */}
-                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                        {theme === "dark" ? (
-                            <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7ZM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                        ) : (
-                            <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
-                        )}
-                    </svg>
-                </button>
+            <footer className="identity-panel__contact" ref={contactRef} inert={!isSplit || compact}>
+                <ContactButtons
+                    language={language}
+                    onToggleLanguage={onToggleLanguage}
+                    theme={theme}
+                    onToggleTheme={onToggleTheme}
+                />
             </footer>
         </div>
     );

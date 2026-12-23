@@ -134,7 +134,10 @@ export default function Proyectos({ language }) {
         const fit = () => {
             const next = stage.querySelector(".prj-arrow--down");
             const railGap = parseFloat(getComputedStyle(track.parentElement).rowGap) || 0;
-            const reserve = (next ? next.offsetHeight + railGap : 0) + RAIL_BOTTOM_SPACE;
+            /* El boton "Siguiente seccion" va debajo de la timeline: tambien se le reserva su alto y su margen. */
+            const footer = panel?.querySelector(".stage-next");
+            const footerSpace = footer ? footer.offsetHeight + (parseFloat(getComputedStyle(footer).marginTop) || 0) : 0;
+            const reserve = (next ? next.offsetHeight + railGap : 0) + footerSpace + RAIL_BOTTOM_SPACE;
             const available = window.innerHeight - track.getBoundingClientRect().top - reserve;
             const minimum = Math.max(1, projects.length - 1) * RAIL_MIN_GAP;
             let height = Math.round(Math.max(minimum, available));
@@ -333,6 +336,10 @@ export default function Proyectos({ language }) {
                             disabled={activeIndex === lastIndex}
                             onClick={() => goTo(activeIndex + 1)}
                         />
+                    )}
+
+                    {projects.length > 1 && (
+                        <span className="prj-count" aria-live="polite">{`${activeIndex + 1} / ${projects.length}`}</span>
                     )}
                 </nav>
 

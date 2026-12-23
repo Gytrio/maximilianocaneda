@@ -10,6 +10,14 @@
     overflow: hidden;
 }
 
+/* Celular con una seccion abierta: el glitch corre sobre la barra superior, por encima de ella. */
+.strip-glitch[data-compact] {
+    bottom: auto;
+    width: 100%;
+    height: var(--bar-h);
+    z-index: 31;
+}
+
 /* Contiene una reproduccion; se desmonta al terminar MOTION.stripGlitch. */
 .strip-glitch__run {
     position: absolute;

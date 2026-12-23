@@ -143,6 +143,8 @@ a:hover {
 :root {
     /* Ancho de la foto = ancho de la franja negra. */
     --photo-w: clamp(200px, 22vw, 300px);
+    /* Alto de la barra superior que reemplaza a la franja en celular con una seccion abierta. */
+    --bar-h: 64px;
 }
 
 @media (max-width: 720px) {
@@ -180,6 +182,12 @@ body {
     overflow: hidden;
     z-index: 10;
     pointer-events: none;
+}
+
+/* Celular con una seccion abierta: la franja es una barra superior y el area blanca usa todo el ancho. */
+.workspace[data-compact] {
+    top: var(--bar-h);
+    left: 0;
 }
 
 /* Solo aporta recorrido de scroll; el contenido visible vive en capas fijas. */

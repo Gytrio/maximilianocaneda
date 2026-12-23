@@ -2,14 +2,16 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 
 import IdentityPanel from "./components/IdentityPanel/IdentityPanel.jsx";
 import Timeline from "./components/Timeline/Timeline.jsx";
+import SectionBar from "./components/SectionBar/SectionBar.jsx";
 import SectionStage from "./components/SectionStage/SectionStage.jsx";
 import StripGlitch from "./components/StripGlitch/StripGlitch.jsx";
 import ThemeWipe from "./components/ThemeWipe/ThemeWipe.jsx";
+import useNarrowViewport from "./hooks/useNarrowViewport.js";
 import useScrollPhase from "./hooks/useScrollPhase.js";
 import useSectionChainScroll from "./hooks/useSectionChainScroll.js";
 import useSectionTransition from "./hooks/useSectionTransition.js";
 import useTheme from "./hooks/useTheme.js";
-import { TIMELINE_SECTIONS, getSection } from "./sections/registry.js";
+import { TIMELINE_SECTIONS, getNextSection, getSection } from "./sections/registry.js";
 import { UI } from "./content/ui.js";
 
 const STORAGE_KEY = "portfolio-language";
@@ -51,6 +53,21 @@ export default function App() {
     const workspaceCovered = sectionOpen && !(status === "expanding" && !switching);
     /* El timeline de la franja se muestra con una seccion en pantalla y durante un cambio entre secciones. */
     const stripRevealed = activeId !== null && (status === "entering" || status === "open" || switching);
+
+    /* En celular la franja pasa a barra superior con una seccion abierta. El cambio de layout se hace en el
+       whiteout: ahi el circulo negro tapa todo el area y no se ve ningun salto. */
+    const narrow = useNarrowViewport();
+    const compact = narrow && activeId !== null && (status !== "expanding" || switching);
+
+    /* Menu de la barra: al elegir otra seccion sigue tapando la pantalla mientras crece el circulo y se va en el
+       whiteout. Se guarda la seccion desde la que se abrio: si cambia o se cierra, el menu se cierra solo. */
+    const [menuFrom, setMenuFrom] = useState(null);
+    const menuOpen = compact && menuFrom !== null && menuFrom === displayId;
+    if (menuFrom !== null && !menuOpen) {
+        setMenuFrom(null);
+    }
+    const closeMenu = useCallback(() => setMenuFrom(null), []);
+    const toggleMenu = useCallback(() => setMenuFrom((from) => (from === null ? displayId : null)), [displayId]);
 
     /* Refleja el idioma en <html lang>: lo usan los lectores de pantalla y el traductor del navegador. */
     useLayoutEffect(() => {
@@ -102,7 +119,8 @@ export default function App() {
         [language]
     );
 
-    /* Pasa la posicion del dot clickeado a coordenadas del workspace y arranca la transicion. */
+    /* Pasa la posicion del dot clickeado a coordenadas del workspace y arranca la transicion. Con la barra
+       superior (celular, dentro de una seccion) el circulo nace del centro de su borde de abajo. */
     const handleSelect = useCallback(
         (id, dotElement) => {
             const workspace = workspaceRef.current;
@@ -114,19 +132,40 @@ export default function App() {
             const dot = dotElement.getBoundingClientRect();
             lastSelectedRef.current = id;
             open(id, {
-                origin: {
-                    x: dot.left + dot.width / 2 - area.left,
-                    y: dot.top + dot.height / 2 - area.top,
-                },
+                origin: compact
+                    ? { x: area.width / 2, y: 0 }
+                    : {
+                        x: dot.left + dot.width / 2 - area.left,
+                        y: dot.top + dot.height / 2 - area.top,
+                    },
                 dotSize: dot.width,
             });
         },
-        [open]
+        [compact, open]
     );
+
+    /* Desde el menu, la seccion que ya esta abierta solo cierra el menu. */
+    const handleMenuSelect = useCallback(
+        (id, dotElement) => {
+            if (id === activeId) {
+                closeMenu();
+                return;
+            }
+            handleSelect(id, dotElement);
+        },
+        [activeId, closeMenu, handleSelect]
+    );
+
+    /* Boton "Siguiente seccion" al pie de cada una: mismo paso que la cadena de scroll, desde el dot de la franja. */
+    const nextSection = getNextSection(displayId);
+    const nextId = nextSection?.id ?? null;
+    const handleNext = useCallback(() => {
+        handleSelect(nextId, document.querySelector(`.identity-panel [data-timeline-id="${nextId}"] .tl-dot`));
+    }, [handleSelect, nextId]);
 
     /* Scroll en cadena: del timeline negro a la primera seccion y de cada seccion a la siguiente o la anterior. */
     useSectionChainScroll({
-        enabled: true,
+        enabled: !menuOpen,
         phase,
         timelineRevealed,
         status,
@@ -157,6 +196,7 @@ export default function App() {
                 theme={theme}
                 onToggleTheme={toggleTheme}
                 slotActive={activeId !== null}
+                compact={compact}
             >
                 <Timeline
                     variant="strip"
@@ -169,9 +209,38 @@ export default function App() {
                     onSelect={handleSelect}
                 />
             </IdentityPanel>
-            <StripGlitch phase={phase} />
+            <StripGlitch phase={phase} compact={compact} />
 
-            <div className="workspace" ref={workspaceRef} data-phase={phase}>
+            {compact && (
+                <SectionBar
+                    language={language}
+                    sectionLabel={getSection(activeId)?.label[language] ?? ""}
+                    menuOpen={menuOpen}
+                    onToggleMenu={toggleMenu}
+                    onCloseMenu={closeMenu}
+                    onToggleLanguage={handleToggleLanguage}
+                    theme={theme}
+                    onToggleTheme={toggleTheme}
+                >
+                    <Timeline
+                        variant="strip"
+                        items={timelineItems}
+                        revealed={menuOpen}
+                        covered={false}
+                        label={ui.timelineLabel}
+                        activeId={activeId}
+                        onSelect={handleMenuSelect}
+                    />
+                </SectionBar>
+            )}
+
+            <div
+                className="workspace"
+                ref={workspaceRef}
+                data-phase={phase}
+                data-compact={compact || undefined}
+                inert={menuOpen}
+            >
                 <Timeline
                     items={timelineItems}
                     revealed={timelineRevealed}
@@ -187,6 +256,9 @@ export default function App() {
                     origin={origin}
                     dotSize={dotSize}
                     backLabel={ui.back}
+                    nextLabel={ui.nextSection}
+                    nextName={nextSection?.label[language] ?? null}
+                    onNext={handleNext}
                     onClose={close}
                 >
                     {ActiveSection && <ActiveSection language={language} />}

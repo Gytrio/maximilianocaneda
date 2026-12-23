@@ -1,0 +1,284 @@
+/* ---------- Barra superior (celular con una seccion abierta) ----------
+   Reemplaza a la franja lateral. Los tiempos y la curva llegan por estilo inline desde config/motion.js:
+   --bar-in, --menu-in, --menu-out y --bar-ease. */
+
+/* Capa transparente a pantalla completa: solo la barra y el menu abierto reciben el puntero. */
+.section-bar {
+    --bar-items: 5;
+    --bar-item-h: 44px;
+    --bar-item-gap: clamp(8px, 2vh, 18px);
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    color: var(--strip-ink);
+    pointer-events: none;
+}
+
+/* El fondo aparece sin animacion: nace sobre el circulo negro del mismo color. */
+.section-bar__top {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    height: var(--bar-h);
+    padding: 0 8px 0 12px;
+    background: var(--strip-bg);
+    box-shadow: inset 0 -1px 0 var(--strip-edge);
+    pointer-events: auto;
+}
+
+/* Solo entra el contenido, no el fondo. */
+.section-bar__photo,
+.section-bar__text,
+.section-bar__toggle {
+    animation: section-bar-in var(--bar-in) var(--bar-ease) backwards;
+}
+
+@keyframes section-bar-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.section-bar__photo {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    object-fit: cover;
+    object-position: center 25%;
+}
+
+.section-bar__text {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+}
+
+.section-bar__name,
+.section-bar__section {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.section-bar__name {
+    font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+}
+
+.section-bar__section {
+    color: rgba(var(--strip-ink-rgb), 0.72);
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+/* ---------- Boton del menu ---------- */
+
+.section-bar__toggle {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--strip-ink);
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.section-bar__toggle:focus-visible {
+    outline: 2px solid var(--strip-ink);
+    outline-offset: -2px;
+}
+
+/* Icono: tres puntos unidos por una linea, como la timeline. Abierto, la linea se cruza con otra y forma la X. */
+.section-bar__toggle-icon {
+    position: relative;
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+}
+
+.section-bar__toggle-icon::before,
+.section-bar__toggle-icon::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 9px;
+    width: 2px;
+    height: 20px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: scaleY(0.7);
+}
+
+.section-bar__toggle-icon::after {
+    opacity: 0;
+}
+
+.section-bar__toggle-icon i {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.section-bar__toggle-icon i:first-child {
+    transform: translateY(-7px);
+}
+
+.section-bar__toggle-icon i:last-child {
+    transform: translateY(7px);
+}
+
+.section-bar__toggle-icon::before,
+.section-bar__toggle-icon::after,
+.section-bar__toggle-icon i {
+    transition: transform var(--menu-out) var(--bar-ease), opacity var(--menu-out) var(--bar-ease);
+}
+
+.section-bar[data-open] .section-bar__toggle-icon::before,
+.section-bar[data-open] .section-bar__toggle-icon::after,
+.section-bar[data-open] .section-bar__toggle-icon i {
+    transition-duration: var(--menu-in);
+}
+
+.section-bar[data-open] .section-bar__toggle-icon::before {
+    transform: rotate(45deg);
+}
+
+.section-bar[data-open] .section-bar__toggle-icon::after {
+    opacity: 1;
+    transform: rotate(-45deg);
+}
+
+/* Los puntos se juntan en el centro y se apagan. */
+.section-bar[data-open] .section-bar__toggle-icon i {
+    opacity: 0;
+    transform: scale(0.4);
+}
+
+/* ---------- Menu ---------- */
+
+/* Se despliega desde la barra hacia abajo. visibility acompana para sacarlo del foco al terminar de cerrar. */
+.section-bar__menu {
+    position: absolute;
+    top: var(--bar-h);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--strip-bg);
+    visibility: hidden;
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path var(--menu-out) var(--bar-ease), visibility 0s linear var(--menu-out);
+}
+
+.section-bar[data-open] .section-bar__menu {
+    visibility: visible;
+    clip-path: inset(0);
+    pointer-events: auto;
+    transition: clip-path var(--menu-in) var(--bar-ease), visibility 0s;
+}
+
+/* El timeline es absolute y no aporta alto: se reserva el de sus items mas aire arriba y abajo. */
+.section-bar__nav {
+    position: relative;
+    flex: 1 0 auto;
+    min-height: calc(
+        var(--bar-items) * var(--bar-item-h) + (var(--bar-items) - 1) * var(--bar-item-gap) + 48px
+    );
+}
+
+/* Timeline de la franja a tamano de menu. Tres clases: le gana al bloque mobile de Timeline.css. */
+.section-bar .tl-root.tl-root--strip {
+    --tl-dot-size: 18px;
+    --tl-line-w: 2px;
+    --tl-drop-from: -22px;
+    --tl-font-size: 1.2rem;
+    --tl-line-height: 1.3;
+    --tl-gap: var(--bar-item-gap);
+    --tl-text-gap: 16px;
+    --tl-ripple-scale: 2.6;
+    align-items: center;
+    padding: 0 32px;
+}
+
+.section-bar .tl-root--strip .tl-frame {
+    display: none;
+}
+
+/* Area tactil de 44px. El aire va como padding para que el dot siga centrado en la primera linea del texto. */
+.section-bar .tl-button {
+    min-height: var(--bar-item-h);
+    padding-block: calc((var(--bar-item-h) - var(--tl-font-size) * var(--tl-line-height)) / 2);
+}
+
+.section-bar__contact {
+    display: flex;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* Mismos botones que el pie de la franja, a tamano tactil. */
+.section-bar .identity-panel__btn {
+    height: 44px;
+    min-width: 44px;
+}
+
+.section-bar .identity-panel__btn--lang {
+    padding: 0 0.8rem;
+    font-size: 0.8rem;
+}
+
+/* En tema oscuro la barra es clara y el acento del tema (pensado para fondo oscuro) queda bajo de contraste. */
+:root[data-theme="dark"] .section-bar {
+    --accent: #c9143a;
+}
+
+/* Movimiento reducido: la barra y el menu aparecen directo. */
+@media (prefers-reduced-motion: reduce) {
+    .section-bar__photo,
+    .section-bar__text,
+    .section-bar__toggle {
+        animation: none;
+    }
+
+    .section-bar__menu,
+    .section-bar[data-open] .section-bar__menu,
+    .section-bar__toggle-icon::before,
+    .section-bar__toggle-icon::after,
+    .section-bar__toggle-icon i {
+        transition: none;
+    }
+}

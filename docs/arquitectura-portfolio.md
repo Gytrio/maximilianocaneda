@@ -25,10 +25,13 @@ src/
   content/ui.js                             Arquitecto  (COMPARTIDO, solo lectura)
   sections/registry.js                      Arquitecto  (COMPARTIDO, solo lectura)
   hooks/usePrefersReducedMotion.js          Arquitecto  (COMPARTIDO, solo lectura)
+  hooks/useNarrowViewport.js                Arquitecto  (COMPARTIDO, solo lectura)
   hooks/useScrollPhase.js                   Agente HOOKS
   hooks/useSectionTransition.js             Agente HOOKS
   hooks/useTypewriter.js                    Agente HOOKS
   components/IdentityPanel/IdentityPanel.jsx + IdentityPanel.css      Agente IDENTIDAD
+  components/ContactButtons/ContactButtons.jsx                        Agente IDENTIDAD
+  components/SectionBar/SectionBar.jsx + SectionBar.css               Agente IDENTIDAD
   components/Timeline/Timeline.jsx + TimelineItem.jsx + Timeline.css  Agente TIMELINE
   components/SectionStage/SectionStage.jsx + SectionStage.css         Agente STAGE
   components/StripGlitch/StripGlitch.jsx + StripGlitch.css            Agente GLITCH
@@ -45,6 +48,7 @@ src/
 | Variable | Valor | Uso |
 |---|---|---|
 | `--photo-w` | `clamp(200px, 22vw, 300px)`; `38vw` bajo 720px | ancho de la foto = ancho de la franja negra |
+| `--bar-h` | `64px` | alto de la barra superior de celular |
 | `--scroll-p` | `0`..`1`, escrita en `document.documentElement` por `useScrollPhase` | progreso hero→split |
 | colores | `--bg` `#fff`, `--ink` `#0f0f14`, `--dark` `#0b0b0f`, `--muted`, `--line`, `--accent` `#e11d3f` | ya existentes |
 | fuentes | `Poppins` (títulos), `Inter` (texto), `JetBrains Mono` (detalles) | ya cargadas |
@@ -447,3 +451,28 @@ pone el tile (`--tile-ink`). `aria-hidden`: el nombre accesible sale del texto d
   `@media (hover: hover) and (pointer: fine)`; el disparador de teclado (`:focus-visible`) queda fuera de
   toda guarda. Sin eso, en tactil el tooltip y el levantado quedaban pegados despues del tap.
 - `prefers-reduced-motion` apaga la transicion y el desplazamiento: el tooltip aparece seco.
+
+## Barra superior en celular
+
+Bajo 720px, con una seccion abierta, la franja de 38vw se reemplaza por `SectionBar` (`--bar-h`) y el
+workspace usa todo el ancho. Vale para todas las secciones; la portada y el timeline no cambian.
+
+- **`compact`** lo calcula `App.jsx`: pantalla angosta (`useNarrowViewport`) + seccion activa + estado
+  posterior a `expanding` (o un cambio de seccion). El layout cambia en el `whiteout`, cuando el circulo negro
+  tapa el area. Baja como `data-compact` a `IdentityPanel`, `StripGlitch` y `.workspace`.
+- `IdentityPanel` se oculta con `visibility`, **nunca** con `display: none`: `useSectionChainScroll` mide los
+  `.tl-dot` de su slot para abrir la seccion.
+- **Origen del circulo**: al cambiar de seccion con `compact`, nace del centro del borde inferior de la barra. Al
+  abrir desde el timeline sigue naciendo del dot.
+- **Menu**: guarda la seccion desde la que se abrio (`menuFrom`), asi se cierra solo al cambiar. Mientras esta
+  abierto, el workspace queda `inert` y la cadena de scroll apagada. Escape cierra el menu y no la seccion.
+- `ContactButtons` son los botones de contacto que comparten la franja y el menu.
+- `SectionBar.css` reserva el alto del menu con `--bar-items` (5): actualizar si cambia la cantidad de secciones.
+- **Proyectos** en celular: timeline horizontal con contador y orden titulo, primer parrafo, video, resto del
+  texto y fotos. Se resuelve con `order` y `display: contents` en `projects.css`, sin tocar el JSX de la ficha.
+
+## Boton "Siguiente seccion"
+
+`SectionStage` lo muestra al pie de cada seccion (celular y escritorio) y no en la ultima. La siguiente sale de
+`getNextSection` (`sections/registry.js`) y abre igual que la cadena de scroll. En Proyectos, `fit()` le reserva
+su alto a la timeline vertical: si cambia el alto o el margen de `.stage-next`, se ajusta solo.
