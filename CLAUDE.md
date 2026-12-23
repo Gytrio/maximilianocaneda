@@ -22,6 +22,27 @@ Leer **`.claude/FLUJO-DE-DESARROLLO.md`** antes de escribir codigo. Resumen:
 - Respetar `prefers-reduced-motion` (CSS `@media` + `usePrefersReducedMotion`).
 - Verificar con `npx eslint <archivos>`.
 
+## Criterio de diseño (Taste Skill)
+
+Usar Taste Skill como revisor, no para rediseñar. Si contradice esta lista, gana esta lista.
+
+Es identidad del sitio, no se cambia:
+- Avance por secciones con el scroll.
+- Rotulos chicos sobre los titulos ("PERFIL", "CATALOGO") y etiquetas mono en mayusculas.
+- Glitch, circulos de la portada, timeline de puntos y franja con la foto.
+- Cinco secciones: no agregar mas para llegar a un minimo.
+
+Si se puede criticar y mejorar:
+- Version de celular: recomponer la pagina, no achicarla.
+- Proyectos: que se entienda rapido que es cada uno, mi rol y donde verlo.
+- Textos: cortos, concretos y sin repetir lo que ya dice otra seccion.
+- Contraste, tamaño de letra, foco de teclado y peso de los videos.
+
+Reglas:
+- No inventar ni suponer datos, fechas, roles ni resultados. Si falta algo, preguntar.
+- Mantener React con CSS propio, sin dependencias nuevas.
+- Primero mostrar la critica; cambiar codigo solo despues de mi aprobacion.
+
 ## Comandos
 
 - `npm run dev` (dev server, puerto 5173 — ver `.claude/launch.json`)

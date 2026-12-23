@@ -32,11 +32,6 @@
     font-size: 16px;
 }
 
-.sec-highlight {
-    color: var(--ink-soft);
-    font-size: 17px;
-}
-
 .sec-lead {
     margin: 0 0 16px;
     color: var(--ink);
@@ -50,26 +45,33 @@
     font-size: 20px;
 }
 
-/* Pills */
-.sec-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 22px 0 0;
-    padding: 0;
+/* Areas del perfil (Sobre mi): nombre a la izquierda, texto a la derecha */
+.sec-areas {
     list-style: none;
+    margin: 24px 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
 }
 
-.sec-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--line-strong);
-    background: var(--bg-soft);
+.sec-area {
+    display: grid;
+    grid-template-columns: 170px 1fr;
+    gap: 24px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.sec-area h3 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.sec-area p {
+    margin: 0;
     color: var(--ink-soft);
-    font-size: 12.5px;
-    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.7;
 }
 
 /* Registros (experiencia y estudios) */
@@ -342,6 +344,7 @@
 
 /* Mobile */
 @media (max-width: 600px) {
+    .sec-area,
     .sec-record {
         grid-template-columns: 1fr;
         gap: 6px;

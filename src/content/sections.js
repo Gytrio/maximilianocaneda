@@ -115,41 +115,32 @@ export const SECONDARY_TECH = [
 
 export const SECTIONS_COPY = {
     es: {
-        intro: {
-            lead: "Trabajo en tres frentes: desarrollo de videojuegos, desarrollo full stack e ingeniería de Inteligencia Artificial. Me especializo en llevar una idea desde el primer prototipo hasta un producto terminado, sea un juego, una aplicación o un sistema que resuelve un problema concreto.",
-            body: "Programo con Unity y C# desde hace más de cuatro años, con React y Python del lado de las aplicaciones, y uso Inteligencia Artificial como una herramienta más del desarrollo.",
-            featuredLabel: "Proyecto destacado",
-            featuredTitle: "Lost in the Swamp",
-        },
-        miniTags: [
-            "Unity", "C#", "Python", "React",
-            "Inteligencia Artificial", "LLM", "MCP", "Prompt engineering", "Fine-tuning", "Visión por computadora", "OCR",
-            "Game design", "Level design", "UI/UX", "ORK Framework", "Realidad virtual",
-            "POO", "Clean Code", "Metodologías ágiles",
-        ],
         about: {
             title: "Sobre mí",
             kicker: "Perfil",
-            highlights: [
-                "Soy Maximiliano Caneda, tengo {edad} años, vivo en Argentina y soy Licenciado en Producción de Simuladores y Videojuegos por la Universidad Abierta Interamericana (UAI), con un promedio de 8.70 y una tesis que estudió cómo el nivel competitivo impacta en la respuesta emocional de los jugadores.",
-                "Las tres patas de mi perfil —game developer, full stack developer e ingeniería de IA— pesan lo mismo y se alimentan entre sí: la primera me enseñó a cerrar productos complejos bajo plazos, la segunda a que lleguen al usuario, y la tercera a resolver con software lo que antes no era viable. Me muevo con soltura en todo el ciclo de desarrollo —prototipado, gameplay, UI/UX, optimización, testing y builds— aplicando POO, Clean Code y metodologías ágiles.",
-                "Entre marzo y diciembre de 2026 trabajé part time en Team Brunomir, un estudio de Uruguay, donde desarrollé Dungeon Dread, todavía en producción: un RPG de fantasía medieval y magia, de tono oscuro, con animaciones y diseños dibujados a mano. Ahí me encargué de la UI/UX, del testing y del manejo de ORK Framework, el sistema de RPG sobre el que está armado. Ese mismo año completé el taller de Narrativa Invisible en Academia Pira para seguir afilando el diseño narrativo.",
+            lead: "Soy Maximiliano Caneda, desarrollador de videojuegos, software full stack e Inteligencia Artificial aplicada. Tengo {edad} años, vivo en Argentina y me especializo en llevar una idea desde el primer prototipo hasta un producto terminado, combinando criterio técnico con foco en la experiencia del usuario.",
+            body: "Trabajo con Unity y C# desde hace más de cuatro años, React y Python en aplicaciones y automatizaciones, e IA como una pieza real del producto y del pipeline de desarrollo.",
+            areas: [
+                {
+                    id: "games",
+                    title: "Game Development",
+                    text: "Participé en títulos publicados como Grow Empire: Rome y Heroes of Valhalla (Games Station Studio), en tres lanzamientos en Interlude.gg y en el desarrollo de Dungeon Dread (Team Brunomir), cubriendo gameplay, UI/UX, optimización y refactorización.",
+                },
+                {
+                    id: "fullstack",
+                    title: "Full Stack",
+                    text: "Construyo interfaces web en React y pipelines de datos en Python para que las soluciones no queden en scripts sueltos, sino en herramientas listas para usar (este mismo portfolio está hecho en React).",
+                },
+                {
+                    id: "ai",
+                    title: "IA aplicada",
+                    text: "Desarrollo simulaciones interactivas y sistemas de automatización de punta a punta —desde visión por computadora y OCR hasta LLMs, agentes y fine-tuning para casos reales de negocio (como el sistema de rendición de gastos para Satelital o el simulador de riesgo para AssistCargo).",
+                },
             ],
-            more: [
-                "Como full stack developer trabajo con React y JavaScript en la interfaz, y con Python en el procesamiento de datos y la automatización; este mismo portfolio está hecho en React. Me recibí de Técnico en Programación como Desarrollador Full Stack y en 2026 completé la capacitación en Desarrollo Full Stack con React.js en Talento Tech. Es la pata que hace que una solución no se quede en un script suelto y llegue al usuario como una aplicación que puede usar.",
-                "En Inteligencia Artificial aplicada desarrollo simulaciones y automatizaciones de punta a punta. Para AssistCargo hice un simulador que recrea situaciones típicas de riesgo en el transporte de carga y demuestra de forma interactiva cómo la aseguradora protege los contenedores. Para la empresa Satelital armé un programa que escanea comprobantes en PDF y fotos para las rendiciones de gastos: extrae los montos, los clasifica en las distintas cuentas contables y compara la descripción de cada gasto con el concepto declarado para corregirlo cuando no coinciden. Si la descripción dice “compra de merienda para ejecutivos” pero el concepto cargado es “viaje y transporte”, lo reasigna a “consumo de viáticos” y recién ahí genera el archivo listo para enviar al área correspondiente. Para que esa clasificación fuera confiable hice fine-tuning de un modelo con los casos reales de la empresa.",
-                "Estoy metido de lleno en el ecosistema de la Inteligencia Artificial aplicada al desarrollo: modelos de lenguaje (LLM), prompt engineering, fine-tuning de modelos para tareas concretas, agentes, el protocolo MCP para conectarlos con herramientas reales, y visión por computadora y OCR para leer documentos. Lo trato como una herramienta más del pipeline, tanto para acelerar el desarrollo como para construir funcionalidades que antes no eran viables.",
-                "Como game developer, en Games Station Studio desarrollé mecánicas para títulos publicados como Grow Empire: Rome y Heroes of Valhalla, donde diseñé el sistema de habilidades automatizado. Además refactoricé y optimicé código legacy, corregí bugs, hice testing y documentación, reparé herramientas internas del equipo y trabajé codo a codo con arte y game design.",
-            ],
-            work: "Antes, en ",
-            workSpan: " desarrollé de punta a punta Lost in the Swamp, Where is Steven? y Catacombs of Empire, y como estudiante me formé en el ",
-            workLab: "Laboratorio de videojuegos experimentales de la UAI",
-            workEnd: " y en Lightning Vortex Technologies.",
             closing: [
-                "Mi base técnica arrancó en la escuela secundaria técnica, en la EEST N° 5 “John F. Kennedy”, y cuento con inglés técnico para trabajar con documentación, herramientas y equipos internacionales. Busco proyectos donde esos tres frentes se crucen: productos interactivos, con ingeniería sólida detrás y con Inteligencia Artificial usada donde de verdad aporta.",
+                "Soy Licenciado en Producción de Simuladores y Videojuegos (UAI, promedio 8.70) —con una tesis sobre cómo el nivel competitivo afecta la respuesta emocional de los jugadores— y Técnico en Programación. Me muevo con soltura aplicando POO, Clean Code y metodologías ágiles, y cuento con inglés técnico para trabajar con equipos internacionales.",
+                "Busco proyectos donde estos tres frentes se crucen: productos interactivos, con ingeniería sólida y con Inteligencia Artificial usada donde de verdad aporta.",
             ],
-            showMore: "Ver más",
-            showLess: "Retraer",
         },
         education: {
             kicker: "Formación",
@@ -420,41 +411,32 @@ export const SECTIONS_COPY = {
         },
     },
     en: {
-        intro: {
-            lead: "I work across three fronts: game development, full stack development and Artificial Intelligence engineering. I specialise in taking an idea from the first prototype to a finished product, whether that is a game, an application or a system that solves a concrete problem.",
-            body: "I have been coding with Unity and C# for over four years, with React and Python on the application side, and I use Artificial Intelligence as one more tool in the development process.",
-            featuredLabel: "Featured project",
-            featuredTitle: "Lost in the Swamp",
-        },
-        miniTags: [
-            "Unity", "C#", "Python", "React",
-            "Artificial Intelligence", "LLM", "MCP", "Prompt engineering", "Fine-tuning", "Computer vision", "OCR",
-            "Game design", "Level design", "UI/UX", "ORK Framework", "Virtual reality",
-            "OOP", "Clean Code", "Agile methodologies",
-        ],
         about: {
             title: "About me",
             kicker: "Profile",
-            highlights: [
-                "I am Maximiliano Caneda, {edad} years old, based in Argentina and holder of a Bachelor’s degree in Simulation and Video Game Production from Universidad Abierta Interamericana (UAI), with a GPA of 8.70 and a thesis that studied how competitive level impacts players’ emotional responses.",
-                "The three sides of my profile —game developer, full stack developer and AI engineering— carry equal weight and feed each other: the first taught me to ship complex products on deadline, the second to get them in front of users, and the third to solve with software what was not viable before. I am comfortable across the whole development cycle —prototyping, gameplay, UI/UX, optimisation, testing and builds— applying OOP, Clean Code and agile methodologies.",
-                "Between March and December 2026 I worked part time at Team Brunomir, a studio in Uruguay, where I developed Dungeon Dread, still in production: a dark-toned medieval fantasy and magic RPG with hand-drawn animations and designs. There I handled UI/UX, testing and ORK Framework, the RPG system it is built on. That same year I completed the Invisible Narrative workshop at Academia Pira to keep sharpening my narrative design.",
+            lead: "I am Maximiliano Caneda, a developer of video games, full stack software and applied Artificial Intelligence. I am {edad} years old, live in Argentina and specialise in taking an idea from the first prototype to a finished product, combining technical judgement with a focus on the user experience.",
+            body: "I have been working with Unity and C# for over four years, with React and Python on applications and automations, and with AI as a real part of both the product and the development pipeline.",
+            areas: [
+                {
+                    id: "games",
+                    title: "Game Development",
+                    text: "I contributed to published titles such as Grow Empire: Rome and Heroes of Valhalla (Games Station Studio), to three releases at Interlude.gg and to the development of Dungeon Dread (Team Brunomir), covering gameplay, UI/UX, optimisation and refactoring.",
+                },
+                {
+                    id: "fullstack",
+                    title: "Full Stack",
+                    text: "I build web interfaces in React and data pipelines in Python so that solutions do not stay as loose scripts but become ready-to-use tools (this very portfolio is built in React).",
+                },
+                {
+                    id: "ai",
+                    title: "Applied AI",
+                    text: "I develop interactive simulations and end-to-end automation systems —from computer vision and OCR to LLMs, agents and fine-tuning for real business cases (such as the expense reporting system for Satelital or the risk simulator for AssistCargo).",
+                },
             ],
-            more: [
-                "As a full stack developer I work with React and JavaScript on the interface, and with Python for data processing and automation; this very portfolio is built in React. I graduated as a Programming Technician qualified as a Full Stack Developer, and in 2026 I completed the Full Stack Development with React.js training at Talento Tech. It is the side that keeps a solution from staying a loose script and gets it to the user as an application they can actually use.",
-                "In applied Artificial Intelligence I build simulations and automations end to end. For AssistCargo I made a simulator that recreates typical risk situations in cargo transport and shows interactively how the insurer protects the containers. For the company Satelital I built a program that scans PDF and photo receipts for expense reports: it extracts the amounts, classifies them into the different accounting accounts and compares each expense description against the declared category to correct it when they do not match. If the description says “snacks for executives” but the category entered is “travel and transport”, it reassigns the expense to “per diem expenses” and only then generates the file ready to send to the relevant department. To make that classification reliable I fine-tuned a model on the company’s real cases.",
-                "I am deep into the Artificial Intelligence ecosystem applied to development: large language models (LLMs), prompt engineering, fine-tuning models for specific tasks, agents, the MCP protocol for connecting them to real tools, and computer vision and OCR for reading documents. I treat it as one more tool in the pipeline, both to speed up development and to build features that were not viable before.",
-                "As a game developer, at Games Station Studio I developed mechanics for published titles such as Grow Empire: Rome and Heroes of Valhalla, where I designed the automated skill system. I also refactored and optimised legacy code, fixed bugs, handled testing and documentation, repaired the team’s internal tools and worked side by side with art and game design.",
-            ],
-            work: "Earlier, at ",
-            workSpan: " I built Lost in the Swamp, Where is Steven? and Catacombs of Empire end to end, and as a student I trained at the ",
-            workLab: "UAI experimental video game lab",
-            workEnd: " and at Lightning Vortex Technologies.",
             closing: [
-                "My technical foundation started at secondary technical school, at EEST N° 5 “John F. Kennedy”, and I have technical English for working with documentation, tools and international teams. I am looking for projects where those three fronts meet: interactive products, with solid engineering behind them and with Artificial Intelligence used where it genuinely adds something.",
+                "I hold a Bachelor’s degree in Simulation and Video Game Production (UAI, GPA 8.70) —with a thesis on how competitive level affects players’ emotional responses— and I am a Programming Technician. I am comfortable applying OOP, Clean Code and agile methodologies, and I have technical English for working with international teams.",
+                "I am looking for projects where these three fronts meet: interactive products, with solid engineering and with Artificial Intelligence used where it genuinely adds something.",
             ],
-            showMore: "Show more",
-            showLess: "Show less",
         },
         education: {
             kicker: "Education",
